@@ -1,4 +1,4 @@
-# Security
+# Security and Governance
 
 The production configuration requires exact HTTPS frontend origins, secure cookies, private Redis, MySQL-backed document bodies, and a configured ClamAV scanner. FastAPI debug mode is off. Swagger and public registration are opt-in in production. The same-origin Vercel rewrite avoids browser cross-origin credential sharing. Dev Compose remains local and retains its filesystem mode by default.
 

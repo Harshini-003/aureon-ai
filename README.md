@@ -1,86 +1,134 @@
-<img src="frontend/public/mark.svg" width="48" alt="AUREON logo">
+<img src="frontend/public/mark.svg" width="56" alt="Aureon logo">
 
-# AUREON AI
+# AUREON — Enterprise Agentic AI & Risk Intelligence Platform
 
-**Enterprise Intelligence & Agentic Workflow Automation Platform**
+**Transforming complex enterprise information into evidence-driven intelligence.**
 
-Intelligence that understands, orchestrates, and delivers.
+![React](https://img.shields.io/badge/UI-React-202126)
+![TypeScript](https://img.shields.io/badge/Frontend-TypeScript-3178C6)
+![FastAPI](https://img.shields.io/badge/API-FastAPI-007F73)
+![LangGraph](https://img.shields.io/badge/Orchestration-LangGraph-333333)
+![MySQL](https://img.shields.io/badge/Data-MySQL%20%7C%20TiDB-405D74)
 
-AUREON turns business documents into source-linked findings, a human review decision, and a downloadable executive assessment. The local edition uses React, strict TypeScript, Vite, FastAPI, MySQL 8.4, Redis, Celery, LangGraph, and FAISS.
+## Product Overview
 
-## Features
+Aureon is an enterprise-oriented multi-agent AI platform for converting business documents into structured findings, actionable risk assessments, and evidence-backed executive reports.
 
-- Workspace-scoped document ingestion, search, and source inspection.
-- Six-stage analysis with explicit Demo Mode or live provider selection.
-- Independent review, revision, rejection, and approval before PDF export.
-- Audit history, role-based access, and responsive Crimson Noir dark and light themes.
+**Business problem.** Risk analysts need to reconcile scattered documents, explain how each claim follows from its evidence, and document who approved the final assessment.
 
-## Architecture
+**Approach.** Aureon retrieves workspace-scoped evidence, runs a six-stage LangGraph workflow, and sends the assessment to an independent reviewer. The report retains its citations, review decision, and release record.
+
+## Core Capabilities
+
+| Capability | Implementation |
+| --- | --- |
+| Document intelligence | Validated ingestion, extraction, sentence-aware chunking, indexing, preview, and re-indexing. The standard runtime supports PDF, DOCX, TXT, and CSV. The hosted portfolio runtime accepts bounded UTF-8 TXT and CSV. |
+| Evidence retrieval | Workspace-scoped FAISS ranking with lexical embeddings or optional CPU sentence embeddings. Evidence carries the source filename and available page or section information. |
+| Risk assessment | Findings include severity, mitigation recommendations, and source excerpts. Demo Mode is deterministic and explicitly labeled. Live execution requires a configured provider. |
+| Human oversight | A reviewer can approve, reject, or request revision with a recorded decision. Revision creates a new linked run. PDF release requires independent approval. |
+| Authentication and authorization | Argon2 password hashes, short-lived JWT access tokens, rotating refresh sessions, and workspace-level administrator, analyst, reviewer, and viewer roles. |
+| Workspace isolation and traceability | The API scopes documents, runs, reports, and audit entries to authorized workspace memberships. Audit entries record activity with actor, target, outcome, and timestamp where available. |
+
+## Application Screenshots
+
+![Crimson Noir public landing page](docs/screenshots/landing-1440.png)
+
+![Workspace dashboard after a local synthetic assessment and review](docs/screenshots/dashboard-1440.png)
+
+[Mobile light-theme dashboard](docs/screenshots/dashboard-390-light.png)
+
+## System Architecture
 
 ```mermaid
 flowchart LR
-    B["Browser / React + Vite"] --> A["FastAPI"]
-    A --> D[("MySQL or TiDB")]
-    A --> Q["Celery or portfolio database queue"]
-    Q --> W["LangGraph workflow"]
-    W --> R["FAISS evidence retrieval"]
-    R --> D
-    W --> P["Configured AI provider"]
-    W --> D
+    UI["React and TypeScript"] --> API["FastAPI"]
+    API --> DATA[("MySQL or TiDB")]
+    API --> JOB["Celery and Redis or database-backed jobs"]
+    JOB --> GRAPH["LangGraph"]
+    GRAPH --> SEARCH["FAISS retrieval"]
+    SEARCH --> DATA
+    GRAPH --> MODEL["Groq, OpenAI adapter, or Demo Mode"]
+    GRAPH --> DATA
+    API --> PDF["Approved executive PDF"]
 ```
 
-The API controls access to source documents, workflows, and reports. The workflow stores evidence and draft findings. The reviewer records a decision before the API releases a PDF.
+| Layer | Technology |
+| --- | --- |
+| Interface | React, TypeScript, Vite, Tailwind CSS, Recharts, React Flow |
+| API and data | Python, FastAPI, SQLAlchemy, Alembic, MySQL, TiDB compatibility profile |
+| Agent orchestration | LangGraph, Groq and optional OpenAI adapters, deterministic Demo Mode |
+| Retrieval and reporting | FAISS, optional Sentence Transformers, PyMuPDF, python-docx, ReportLab |
+| Runtime and verification | Docker Compose, Redis and Celery in the standard profile, Vitest, Pytest, Playwright, GitHub Actions |
 
-## Run locally on Windows
+## Agent Orchestration
 
-With Docker Desktop running, open PowerShell in this repository and run:
+```mermaid
+flowchart LR
+    O["Orchestrator"] --> D["Document Intelligence"]
+    D --> R["Research"]
+    R --> A["Analysis"]
+    A --> V["Verification"]
+    V --> G["Report Generation"]
+    G --> H{"Independent human review"}
+    H -->|Approve| P["PDF release"]
+    H -->|Reject| X["Recorded rejection"]
+    H -->|Request revision| N["Author can submit a linked run"]
+```
+
+Verification checks that the quoted text occurs in a retrieved source. Reviewers assess whether the source supports the claim and whether the proposed severity and mitigation are appropriate.
+
+## Security, Governance, and Database Design
+
+MySQL persists workspace membership, document metadata and chunks, workflow stages, reviewer decisions, and audit activity. Hosted document bytes and embeddings can persist in the database across restarts. FAISS is rebuilt from scoped data and does not require a separate index volume.
+
+The API enforces workspace and role checks. Hosted profiles use secure cookies and explicit trusted origins. The production profile supports malware scanning before document parsing. The hosted portfolio profile restricts uploads to inert text formats. A live model receives selected evidence and has no action tools. [Security and Governance](docs/SECURITY.md) · [Database Design](docs/DATABASE_DESIGN.md) · [API Reference](docs/API_REFERENCE.md)
+
+## Installation and Local Development
+
+Start Docker Desktop and run the following from the repository root in PowerShell.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/setup.ps1
 powershell -ExecutionPolicy Bypass -File scripts/start.ps1
 ```
 
-- Frontend [localhost:5173](http://localhost:5173)
-- Backend health [localhost:8000/api/v1/health](http://localhost:8000/api/v1/health)
-- Swagger [localhost:8000/docs](http://localhost:8000/docs)
+Open the [local frontend](http://localhost:5173) and [Swagger UI](http://localhost:8000/docs). Compose builds the services and applies Alembic migrations. Start with [synthetic demonstration data](sample-data/). Register two accounts, add the second as a reviewer, upload `operational-risk.txt`, submit an assessment, and approve it as the reviewer before downloading the PDF.
 
-Compose installs container dependencies and runs the Alembic migration. Optional host development dependencies are installed with `scripts/install.ps1`. Stop services with `scripts/stop.ps1`.
+Use [.env.example](.env.example) as the configuration reference. The startup script creates local secrets if the ignored `.env` does not exist. Keep `AI_PROVIDER=demo` for deterministic testing or configure `AI_PROVIDER=groq`, `GROQ_API_KEY`, and optionally `GROQ_MODEL`. Never include provider credentials in browser configuration.
 
-## Run the synthetic demo
+## Testing and Quality Assurance
 
-1. Register an analyst account and create a workspace. Create a second account for the reviewer in a private browser window or separate browser profile.
-2. Open Workspace settings from the analyst account and add the second account as a reviewer. Reload the reviewer’s browser.
-3. Upload `sample-data/operational-risk.txt` under Documents. Wait for the ready status.
-4. In Knowledge Base, search for “supplier risk” and inspect the returned excerpt.
-5. Open Workflow Studio and request “Identify the supplier risk.” Open the run to view its six stages and source excerpts.
-6. From the reviewer account, open Approvals, review the evidence, approve the report, and download the PDF. Audit activity records the decision and download.
+The publication check recorded **40 passing backend tests**, **2 passing Vitest tests**, and **2 passing Playwright tests**. One isolated database fixture was skipped in that run. Production build, lint, and migration checks passed. Hosted inference and hosted end-to-end verification remain pending. [Test Report](docs/TEST_REPORT.md)
 
-The starter environment explicitly selects deterministic demo AI and lexical FAISS retrieval. For live analysis, set `AI_PROVIDER=groq` and `GROQ_API_KEY` in the local `.env`. Optional OpenAI uses `AI_PROVIDER=openai` and `OPENAI_API_KEY`. Set `EMBEDDING_MODE=semantic` and `INSTALL_SEMANTIC=1` before building for CPU sentence embeddings. Re-upload documents into a fresh workspace after changing embedding modes and allow the model to download on first use.
+Use `scripts/install.ps1` for local development dependencies and `scripts/test.ps1` for the container test suites. The hosted portfolio guide includes the isolated TiDB and browser test commands.
 
-To upload all five synthetic files, run `powershell -ExecutionPolicy Bypass -File scripts/seed.ps1 -Email your-local-account@example.com`. The script prompts for your password and skips documents already present in the demo workspace.
+## Cloud Deployment Architecture
 
-## Screenshots
+| Runtime profile | Topology |
+| --- | --- |
+| Local development | Docker Compose with frontend, FastAPI, MySQL, Celery, and Redis |
+| Hosted portfolio | Vercel with a same-origin API rewrite, Render with an embedded database-backed job runner, TiDB Cloud Starter, and Groq |
+| Production reference | Vercel with Railway services for FastAPI, Celery, MySQL, Redis, and ClamAV |
 
-![Crimson Noir landing page](docs/screenshots/landing-1440.png)
+## Deployment Considerations
 
-![Workspace dashboard](docs/screenshots/dashboard-1440.png)
+The hosted portfolio service can suspend while idle. Queued work resumes when the service wakes, and interrupted attempts are bounded. Enrollment requires a code. The text-only profile accepts files up to 16 KiB and 12 documents per workspace. Provider quotas and service capacity can limit workload. Hosted TLS, cookie behavior, and the public approval-to-PDF path must be verified before listing a live deployment.
 
-[Mobile landing page](docs/screenshots/landing-390.png)
+[Cloud Deployment Guide](docs/PORTFOLIO_DEPLOYMENT.md) · [Production Reference](docs/DEPLOYMENT.md) · [Operational Status](docs/IMPLEMENTATION_STATUS.md)
 
-## Engineering
+## Project Structure
 
-For a personal, no-card deployment, use the separate [₹0 portfolio guide](docs/PORTFOLIO_DEPLOYMENT.md). It uses Vercel Hobby, Render Free, MySQL-compatible TiDB Starter, and Groq Free. The local and Railway production profiles remain available.
+| Path | Responsibilities |
+| --- | --- |
+| `frontend/` | Public pages and authenticated workspace |
+| `backend/` | API, orchestration, runtime profiles, migrations, and tests |
+| `sample-data/` | Synthetic business documents |
+| `scripts/` | Local setup, smoke tests, and release utilities |
+| `docs/` | Architecture, verification, security, and deployment |
 
-The [functional audit](docs/FUNCTIONAL_AUDIT.md) documents permissions, revision handling, source indexing, provider configuration, and production readiness.
+## Future Enhancements
 
-The [deployment runbook](docs/DEPLOYMENT.md) covers Vercel, Railway, private data services, ClamAV, migrations, backups, HTTPS, and estimated costs. For a local Groq check, set `AI_PROVIDER=groq` and `GROQ_API_KEY` in the ignored root `.env`, run `scripts/start.ps1`, then run `backend/.venv/Scripts/python.exe scripts/verify-live.py`. This sends one synthetic assessment through the real provider and checks all six stages. Demo Mode remains available through `AI_PROVIDER=demo`.
+Expand retrieval across larger corpora, benchmark citation quality, and verify worker recovery, provider behavior, and browser security on hosted infrastructure. [Engineering roadmap](docs/NEXT_STEPS.md)
 
-- [Requirements](docs/SRS.md) · [Architecture and agent flow](docs/ARCHITECTURE.md) · [Database model](docs/DATABASE_DESIGN.md)
-- [Crimson Noir](docs/DESIGN_SYSTEM.md) · [API](docs/API_REFERENCE.md) · [Security](docs/SECURITY.md)
-- [Verification](docs/TEST_REPORT.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md) · [Deployment](docs/DEPLOYMENT.md)
+## Author
 
-The repository contains `frontend/`, `backend/`, `docs/`, `scripts/`, and `sample-data/`. Run container unit tests with `scripts/test.ps1`. For integration verification, set `AUREON_INTEGRATION_URL=http://localhost:8000/api/v1` and run `python -m pytest -q` from `backend/` using its virtual environment. From `frontend/`, install Chromium with `npx playwright install chromium`, then run `npm run e2e` against the Compose stack.
-
-## Portfolio deployment limits
-
-Render Free can sleep while idle. The durable database queue resumes after the API wakes. The portfolio accepts bounded UTF-8 TXT and CSV files only. Scanned PDF and DOCX ingestion remains available in the separate production profile. Enrollment is invitation-only and provider quotas can pause new live runs. Use the [portfolio deployment and hosted acceptance guide](docs/PORTFOLIO_DEPLOYMENT.md) before sharing a live URL.
+[Harshini](https://github.com/Harshini-003) · Project design, implementation, and verification.

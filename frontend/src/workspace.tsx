@@ -710,7 +710,7 @@ function Documents({
             </p>
             {portfolio && (
               <p>
-                Portfolio mode processes plain text only. PDF and DOCX require the scanned production
+                This runtime accepts plain text only. PDF and DOCX require the scanned production
                 deployment.
               </p>
             )}

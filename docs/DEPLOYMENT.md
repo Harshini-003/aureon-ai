@@ -1,6 +1,6 @@
-# Deployment runbook
+# Production Reference Architecture
 
-This is the original production architecture. For the separate free-tier profile, use [Portfolio deployment](PORTFOLIO_DEPLOYMENT.md).
+This is the original production architecture. For the separate single-service profile, use [Portfolio deployment](PORTFOLIO_DEPLOYMENT.md).
 
 ## Local operation
 
@@ -8,7 +8,7 @@ Start Docker Desktop and run `powershell -ExecutionPolicy Bypass -File scripts/s
 
 ## Staging approval and setup
 
-Confirm accounts, region, visibility, budget, and allowed providers before provisioning. Use synthetic documents in staging. Moving existing private records requires separate approval.
+Confirm accounts, region, visibility and allowed providers before provisioning. Use synthetic documents in staging. Moving existing private records requires separate approval.
 
 1. **GitHub.** Create an empty **Private** repository in your approved account. Review staged paths and exclude secrets, uploads, dumps, and generated outputs. Push the approved branch. Grant Railway and Vercel GitHub access to this repository only.
 2. **MySQL.** In a separate Railway staging project choose **+ New → Database → MySQL**. Confirm MySQL 8.x, a persistent volume at `/var/lib/mysql`, and scheduled backups. Keep public TCP disabled. Use a database-scoped runtime account and a DDL-capable migration account where practical. Verify `max_allowed_packet` exceeds 8 MiB plus overhead.
@@ -46,7 +46,3 @@ Keep secrets in Railway variables only. Vercel needs no database or provider sec
 - Run the synthetic logical backup drill with `powershell -ExecutionPolicy Bypass -File scripts/test-backup.ps1`. For production, enable scheduled Railway volume backups and encrypted logical backups. Restore in a separate project, compare hashes, counts and migration revision, and exercise indexing and approved PDF downloads. [Railway backups](https://docs.railway.com/volumes/backups)
 - Redis late acknowledgments and visibility timeout, MySQL execution locks, and a persisted attempt cap support worker recovery. Alert on queue depth and stalled runs. Database commit and broker publish remain separate, so stale jobs need intervention. Provider requests can repeat after a process loss.
 - Verify two-account review, revision and rejection, role isolation, Groq execution, preview and PDF download, audit, mobile and desktop themes, and recovery and persistence after hosted restarts. Enable production access only after those checks pass.
-
-## Cost estimate
-
-Railway Hobby starts at $5/month and Pro at $20/month, with plan credit applied to usage. At a combined average 4–7 GB RAM and 0.2–0.8 vCPU, this topology would be about **$44–$86/month on Railway** before storage, backups, and egress. Scanner signatures can dominate idle memory. Vercel Hobby is for personal non-commercial use. Pro starts at **$20/month**. Groq lists GPT-OSS 20B at **$0.17 per million input tokens** and **$0.36 per million output tokens**, or about **$0.92 per 1,000 runs** at 2,000 input and 1,600 output tokens each before retries. Set budget alerts and limits before deployment. These are estimates. [Railway plans and rates](https://docs.railway.com/pricing/plans) · [Vercel pricing](https://vercel.com/pricing) · [Hobby limitations](https://vercel.com/docs/plans/hobby) · [Groq model pricing](https://console.groq.com/docs/models)

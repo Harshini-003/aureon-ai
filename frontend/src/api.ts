@@ -90,7 +90,9 @@ export async function api<T>(path: string, options: RequestInit = {}, retry = tr
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
     if ([502, 503, 504].includes(response.status) && typeof body.detail !== 'string')
-      throw new Error('The portfolio service may be waking up. Wait about a minute and try again.')
+      throw new Error(
+        'The service may be resuming after idle suspension. Wait about a minute and try again.',
+      )
     throw new Error(
       typeof body.detail === 'string' ? body.detail : 'The request could not be completed.',
     )

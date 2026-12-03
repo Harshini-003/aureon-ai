@@ -175,7 +175,8 @@ export function Landing() {
           <h2>Data handling</h2>
           <p>
             Workspace access controls govern documents and reports. The configured live AI provider
-            receives selected evidence excerpts. Use synthetic documents for a portfolio demonstration.
+            receives selected evidence excerpts. Use synthetic documents when demonstrating the
+            application.
           </p>
           <Link className="button" to="/register">
             Create a workspace
@@ -184,7 +185,7 @@ export function Landing() {
       </main>
       <footer className="public-nav">
         <Brand />
-        <span>Intelligence that understands, orchestrates, and delivers.</span>
+        <span>Transforming complex enterprise information into evidence-driven intelligence.</span>
       </footer>
     </div>
   )
@@ -254,7 +255,7 @@ export function Auth({ register }: { register: boolean }) {
           </label>
           {register && import.meta.env.VITE_AUREON_PROFILE === 'portfolio' && (
             <label>
-              Portfolio enrollment code
+              Workspace enrollment code
               <input
                 {...field('signup_code')}
                 type="password"

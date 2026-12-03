@@ -1,6 +1,6 @@
-# Test report
+# Testing and Quality Assurance
 
-## Free-tier portfolio verification
+## Hosted Profile Verification in Local TiDB
 
 | Check | Actual result |
 | --- | --- |
@@ -12,7 +12,7 @@
 | Hosted security configuration | Separate unit check verified that hosted portfolio startup rejects missing enrollment or verified-TLS settings. |
 | Routing | Portfolio Vercel configuration generator produced the API-first rewrite and SPA fallback in an isolated test directory. |
 
-Cloud Starter TLS, Render cold-start response handling through Vercel, Groq Free execution, and public end-to-end tests require the actual hosted accounts and endpoints. No paid service was created.
+Cloud Starter TLS, Render cold-start response handling through Vercel, live Groq execution, and public end-to-end tests require the actual hosted accounts and endpoints.
 
 ## Production-readiness verification
 
@@ -50,4 +50,4 @@ The expanded MySQL check exercised token rotation and revocation, administrator 
 
 Playwright used separate administrator and reviewer browser contexts. It verified workspace persistence on reload, term highlighting, review and resubmission, approved PDF preview and download, and audit visibility. The visual test covered the landing page at 1440, 1280, and 390 pixels, mobile navigation, light-mode switching, and horizontal overflow. Dark desktop and light mobile screenshots were inspected.
 
-Live provider integration was tested against simulated HTTP responses for both adapters. Paid API calls, worker termination and recovery, large-corpus evaluation, external hosting, and a complete accessibility audit remain unverified.
+Live provider integration was tested against simulated HTTP responses for both adapters. Live provider calls, worker termination and recovery, large-corpus evaluation, external hosting, and a complete accessibility audit remain unverified.

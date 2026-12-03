@@ -4,7 +4,7 @@ AUREON AI helps staff turn business records into evidence-backed management repo
 
 An analyst can register, create a workspace, add documents, search evidence, and request analysis. A reviewer can inspect source excerpts and decide whether to approve publication. An executive can download the approved PDF. Audit entries associate actions with an actor and workspace.
 
-Acceptance requires persisted, isolated records, rejection of unauthorized requests, source-linked findings, and successful PDF download after approval. Users must be able to operate the interface with a keyboard and at mobile widths. Long tasks need bounded processing and recoverable state. The development profile targets a Windows laptop with a 16 GB memory budget.
+Acceptance requires persisted, isolated records, rejection of unauthorized requests, source-linked findings, and successful PDF download after approval. Users must be able to operate the interface with a keyboard and at mobile widths. Long tasks need bounded processing and recoverable state. The development profile targets a Windows laptop with a 16 GB of RAM.
 
 Use synthetic data. Treat retrieved text as untrusted. Live providers receive selected excerpts. Key risks are unsupported findings, malicious input, unavailable providers, and stalled workers. Mitigate with citation checks, bounded inputs, explicit failures, and recorded review.
 
