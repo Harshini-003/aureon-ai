@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: aureon-portfolio
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    dockerCommand: python -m app.start_portfolio
+    healthCheckPath: /api/v1/ready
+    autoDeployTrigger: "off"
+    envVars:
+      - key: APP_ENV
+        value: portfolio
+      - key: DATABASE_URL
+        sync: false
+      - key: TIDB_TLS
+        value: "true"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORTFOLIO_SIGNUP_CODE
+        generateValue: true
+      - key: APP_ORIGINS
+        sync: false
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DOCUMENT_STORAGE
+        value: mysql
+      - key: EMBEDDING_MODE
+        value: lexical
+      - key: PUBLIC_REGISTRATION
+        value: "false"
+      - key: AI_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_API_KEY
+        sync: false
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"

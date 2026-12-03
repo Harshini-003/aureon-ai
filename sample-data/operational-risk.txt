@@ -1,0 +1,7 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — Northbridge Components, Q3 Operating Risk
+
+Supplier concentration is the principal operational risk. A single supplier provides 62% of the power modules used in the Assembly East production line. A four-day delayed shipment in August reduced weekly output by 14%. Operations set a target of qualifying an alternate supplier by 15 December.
+
+The average incident resolution time fell from 19 hours in Q2 to 15 hours in Q3. Seven of the quarter's 31 incidents exceeded a 24-hour threshold. The process owner attributed five of these seven incidents to incomplete escalation contacts.
+
+Warehouse reconciliation found an inventory variance of 1.7%, above the 1.0% operating tolerance. The finance team requested weekly reconciliation on the affected product families.

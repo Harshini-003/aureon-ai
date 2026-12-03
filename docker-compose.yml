@@ -1,0 +1,88 @@
+name: aureon-local
+
+x-backend: &backend
+  build:
+    context: ./backend
+    target: local
+    args:
+      INSTALL_SEMANTIC: ${INSTALL_SEMANTIC:-0}
+  environment:
+    DATABASE_URL: mysql+pymysql://${MYSQL_USER}:${MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE}?charset=utf8mb4
+    JWT_SECRET: ${JWT_SECRET:?Run scripts/setup.ps1 first}
+    APP_ORIGINS: ${APP_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+    COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    REDIS_URL: redis://redis:6379/0
+    DOCUMENT_DIR: /data/documents
+    AI_PROVIDER: ${AI_PROVIDER:-demo}
+    EMBEDDING_MODE: ${EMBEDDING_MODE:-lexical}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+    DOCUMENT_STORAGE: ${DOCUMENT_STORAGE:-filesystem}
+    CLAMAV_HOST: ${CLAMAV_HOST:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+  volumes:
+    - documents:/data/documents
+    - embeddings:/root/.cache/huggingface
+  depends_on:
+    mysql:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql --user=$$MYSQL_USER --database=$$MYSQL_DATABASE --host=127.0.0.1 --execute='SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 25
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  backend:
+    <<: *backend
+    command: ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  worker:
+    <<: *backend
+    command: ["celery", "-A", "app.worker:worker", "worker", "--loglevel=INFO", "--concurrency=1"]
+    depends_on:
+      backend:
+        condition: service_healthy
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY: http://backend:8000
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  mysql-data:
+  redis-data:
+  documents:
+  embeddings:

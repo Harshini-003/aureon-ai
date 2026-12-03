@@ -1,0 +1,7 @@
+{
+  "framework": "vite",
+  "rewrites": [
+    { "source": "/api/v1/:path*", "destination": "https://unconfigured.invalid/api/v1/:path*" },
+    { "source": "/((?!api/|assets/|mark[.]svg).*)", "destination": "/index.html" }
+  ]
+}

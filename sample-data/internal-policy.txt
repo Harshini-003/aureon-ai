@@ -1,0 +1,3 @@
+SYNTHETIC DEMONSTRATION DOCUMENT — Operations Escalation Policy
+
+Staff must escalate supply disruptions affecting more than one production shift to the operations lead. Incidents must be reviewed within 24 hours. Teams must investigate inventory variances above 1.0% and record the reconciliation outcome.

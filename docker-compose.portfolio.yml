@@ -1,0 +1,40 @@
+name: aureon-portfolio-check
+
+services:
+  tidb:
+    image: pingcap/tidb:v8.5.0
+  backend:
+    build:
+      context: ./backend
+      target: production
+    command: ["python", "-m", "app.start_portfolio"]
+    environment:
+      APP_ENV: development
+      JOB_BACKEND: database
+      DATABASE_URL: mysql+pymysql://root@tidb:4000/test?charset=utf8mb4
+      JWT_SECRET: synthetic-local-only-portfolio-signing-key
+      DOCUMENT_STORAGE: mysql
+      EMBEDDING_MODE: lexical
+      AI_PROVIDER: demo
+      APP_ORIGINS: http://localhost:5180,http://127.0.0.1:5180
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+    depends_on:
+      - tidb
+    mem_limit: 512m
+    ports:
+      - "127.0.0.1:8100:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/ready')"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY: http://backend:8000
+    ports:
+      - "127.0.0.1:5180:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
